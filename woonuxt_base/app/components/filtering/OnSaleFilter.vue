@@ -23,13 +23,13 @@ const checkboxClicked = (e) => {
 <template>
   <div>
     <div class="cursor-pointer flex font-semibold pt-8 pb-4 leading-none justify-between items-center text-white" @click="isOpen = !isOpen">
-      <span>Sale Products Only</span>
+      <span>{{ $t('shop.saleProductsOnly') }}</span>
       <Icon name="ion:chevron-down-outline" class="transform text-gray-600" :class="isOpen ? 'rotate-180' : ''" />
     </div>
     <div v-if="isOpen" class="mt-3 mr-1 max-h-60 grid gap-1 overflow-auto custom-scrollbar">
       <div class="flex gap-2 items-center">
-        <label for="sale-true" class="cursor-pointer m-0 text-sm sr-only" aria-label="Only show products on sale"> Only show products on sale</label>
-        <input id="sale-true" v-model="selectedTerms" type="checkbox" :value="true" aria-label="Sale Products Only" @click="checkboxClicked" />
+        <label for="sale-true" class="cursor-pointer m-0 text-sm sr-only">{{ $t('shop.saleProductsOnly') }}</label>
+        <input id="sale-true" v-model="selectedTerms" type="checkbox" :value="true" @click="checkboxClicked" />
       </div>
     </div>
   </div>

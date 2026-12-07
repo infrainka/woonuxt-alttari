@@ -16,6 +16,8 @@ export default defineAppConfig({
     // cartMode: 'optimistic' updates UI immediately; 'safe' waits for the server response.
     cartMode: 'optimistic',
     showReviews: true,
+    // Hides only the star-rating product filter; set to true once the shop has reviews.
+    showRatingFilter: false,
     showFilters: true,
     showOrderByDropdown: true,
     showSKU: true,

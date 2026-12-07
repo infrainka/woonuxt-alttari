@@ -35,7 +35,7 @@ const attributesWithTerms = globalProductAttributes.map((attr) => ({ ...attr, te
         <GlobalFilter v-else :attribute />
       </div>
       <OnSaleFilter />
-      <LazyStarRatingFilter v-if="storeSettings.showReviews" />
+      <LazyStarRatingFilter v-if="storeSettings.showReviews && storeSettings.showRatingFilter" />
       <LazyResetFiltersButton v-if="isFiltersActive" />
     </div>
   </aside>
