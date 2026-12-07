@@ -20,7 +20,9 @@ const attrValues = ref<ProductAttributeInput[]>([]);
 // NEW: holds fully-resolved related products, fetched separately after initial render
 const relatedProducts = ref<{ nodes: any[] } | null>(null);
 
-const productLoadError = error.value ? getErrorMessage(error.value) || `We couldn't load "${slug}" right now. Please refresh and try again.` : t('shop.productNotFound');
+// getErrorMessage also handles session-reset errors; the raw message (it can contain the whole GraphQL query) is logged, never shown.
+if (error.value) console.error(getErrorMessage(error.value));
+const productLoadError = t('shop.productNotFound');
 
 const normalizeMatchToken = (value?: string | null): string =>
   (value ?? '')
