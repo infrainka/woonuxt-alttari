@@ -15,3 +15,57 @@
 
 /product-category/:slug/page/1       /product-category/:slug/         301!
 /product-category/:slug/page/1/      /product-category/:slug/         301!
+
+# Old WordPress "kaikki/<category>" paths → the real category
+/product-category/kaikki/:slug/page/1     /product-category/:slug/              301!
+/product-category/kaikki/:slug/page/:n    /product-category/:slug/page/:n/      301!
+/product-category/kaikki/:parent/:child   /product-category/:child/             301!
+/product-category/kaikki/:slug            /product-category/:slug/              301!
+/en/product-category/kaikki/:slug/page/1     /product-category/:slug/           301!
+/en/product-category/kaikki/:slug/page/:n    /product-category/:slug/page/:n/   301!
+/en/product-category/kaikki/:parent/:child   /product-category/:child/          301!
+/en/product-category/kaikki/:slug            /product-category/:slug/           301!
+/en/product-category/kaikki                  /products/                         301!
+
+# Old "kaikki-korut" (all jewelry) listing
+/kaikki-korut/page/1     /products/            301!
+/kaikki-korut/page/:n    /products/page/:n/    301!
+/kaikki-korut            /products/            301!
+/en/kaikki-korut/page/1  /products/            301!
+/en/kaikki-korut/page/:n /products/page/:n/    301!
+/en/kaikki-korut         /products/            301!
+
+# Old WordPress taxonomies that have no page in this storefront (tags, attributes, brands, feeds of them)
+/product-tag/*           /products/    301!
+/en/product-tag/*        /products/    301!
+/sormuskoko/*            /products/    301!
+/en/sormuskoko/*         /products/    301!
+/kaulaketjun-pituus/*    /products/    301!
+/en/kaulaketjun-pituus/* /products/    301!
+/ranneketjun-pituus/*    /products/    301!
+/en/ranneketjun-pituus/* /products/    301!
+/valitse-koukku/*        /products/    301!
+/en/valitse-koukku/*     /products/    301!
+/varit/*                 /products/    301!
+/en/varit/*              /products/    301!
+/en/tuotemerkki/*        /products/    301!
+/tuotemerkki/*           /products/    301!
+
+# Old collection pages → the collections overview
+/kokoelmat               /collections/    301!
+/kokoelmat/*             /collections/    301!
+/en/kokoelmat            /collections/    301!
+/en/kokoelmat/*          /collections/    301!
+
+# WordPress feeds
+/feed                    /    301!
+/product/:slug/feed      /product/:slug/    301!
+/en/product/:slug/feed   /product/:slug/    301!
+
+# Products renamed in WooCommerce
+/product/articulus            /product/articulus-kaulaketju/            301!
+/product/cybercigilismi-sydan /product/cybersigilism-sydan-korvakorut/  301!
+
+# Retired TranslatePress English prefix → the same Finnish path (keep last among the /en rules)
+/en    /          301!
+/en/*  /:splat    301!
