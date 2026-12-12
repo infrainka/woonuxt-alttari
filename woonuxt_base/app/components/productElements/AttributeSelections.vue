@@ -307,6 +307,26 @@ const setInitialSelections = () => {
   emitSelection();
 };
 
+const SIZE_ATTRIBUTE_PATTERN = /koko(?!elma)|size/i;
+const NUMBER_PATTERN = /\d+(?:[.,]\d+)?/;
+
+// Ring sizes are ordered by the first number in the label ("EU 64,5 (...)" -> 64.5).
+// If any option lacks a number we keep the WordPress order rather than risk a misleading sort.
+const sortSizes = <T,>(items: T[], attr: ProductAttribute, getLabel: (item: T) => string): T[] => {
+  if (!SIZE_ATTRIBUTE_PATTERN.test(`${attr?.name ?? ''} ${attr?.label ?? ''}`)) return items;
+  const keyed = items.map((item) => ({ item, size: Number(NUMBER_PATTERN.exec(getLabel(item))?.[0].replace(',', '.')) }));
+  if (keyed.some(({ size }) => Number.isNaN(size))) return items;
+  return keyed.sort((a, b) => a.size - b.size).map(({ item }) => item);
+};
+
+const getLocalOptions = (attr: ProductAttribute): string[] =>
+  sortSizes((attr.options || []).filter((option): option is string => !!option), attr, (option) => option);
+
+const getTerms = (attr: ProductAttribute) => {
+  const terms = 'terms' in attr && attr.terms?.nodes ? attr.terms.nodes.filter((term) => term?.slug) : [];
+  return sortSizes(terms, attr, (term) => term?.name ?? '');
+};
+
 const className = (name: string) => (name ? `name-${name.toLowerCase().split(' ').join('-')}` : '');
 
 watch(
@@ -326,7 +346,7 @@ watch(
           <span v-if="selections[attr.name || '']" class="text-gray-400">: {{ getSelectedName(attr, selections[attr.name || '']) }}</span>
         </div>
         <div class="flex gap-2 flex-wrap">
-          <span v-for="(option, index) in (attr.options || []).filter((option): option is string => !!option)" :key="index">
+          <span v-for="(option, index) in getLocalOptions(attr)" :key="index">
             <label :for="`${option}_${index}`">
               <input
                 :id="`${option}_${index}`"
@@ -396,7 +416,7 @@ watch(
           @change="handleSelectionChange(attr.name || '')">
           <option disabled hidden>{{ $t('general.choose') }} {{ decodeURIComponent(attr.label || attr.name || '') }}</option>
           <option
-            v-for="(term, dropdownIndex) in 'terms' in attr && attr.terms?.nodes ? attr.terms.nodes.filter((term) => term?.slug) : []"
+            v-for="(term, dropdownIndex) in getTerms(attr)"
             :key="term.slug || dropdownIndex"
             :value="term.slug || ''"
             :aria-disabled="!isOptionEnabled(attr.name || '', term.slug || '')"
@@ -411,7 +431,7 @@ watch(
           <span v-if="selections[attr.name || '']" class="text-gray-400">: {{ getSelectedName(attr, selections[attr.name || '']) }}</span>
         </div>
         <div class="flex gap-2 flex-wrap">
-          <span v-for="(term, index) in 'terms' in attr && attr.terms?.nodes ? attr.terms.nodes.filter((term) => term?.slug) : []" :key="term.slug || index">
+          <span v-for="(term, index) in getTerms(attr)" :key="term.slug || index">
             <label :for="`${term.slug}_${index}`">
               <input
                 :id="`${term.slug}_${index}`"
