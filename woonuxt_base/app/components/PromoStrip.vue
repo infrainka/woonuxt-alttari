@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { campaign, isVisible, dismiss } = usePromoStrip();
+const { campaign, isVisible, isDismissed, dismiss, reopen } = usePromoStrip();
 
 const stripRef = ref<HTMLElement | null>(null);
 
@@ -60,6 +60,23 @@ watch([isVisible, () => campaign.value?.position], () => nextTick(updateStripSpa
         &times;
       </button>
     </div>
+  </Transition>
+
+  <!-- Small reopen tab for a dismissed-but-still-active campaign. Fixed bottom-left regardless of
+       the strip's own top/bottom position, and offset above the cookie banner so the two never
+       overlap; disappears again once the campaign is reopened or stops being live. -->
+  <Transition name="fade">
+    <button
+      v-if="campaign && isDismissed"
+      type="button"
+      title="Näytä tarjous uudelleen"
+      aria-label="Näytä tarjous uudelleen"
+      class="fixed left-4 z-[45] flex items-center gap-1.5 rounded-full bg-black px-3 py-2 text-xs font-bold text-white shadow-lg ring-1 ring-white/20 transition-transform hover:scale-105"
+      style="bottom: calc(1rem + var(--cookie-banner-height, 0px))"
+      @click="reopen">
+      <Icon name="mdi:tag-outline" size="16" />
+      <span>Tarjous</span>
+    </button>
   </Transition>
 </template>
 

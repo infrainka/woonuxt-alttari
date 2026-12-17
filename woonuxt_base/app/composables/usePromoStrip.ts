@@ -81,7 +81,11 @@ export function usePromoStrip() {
 
   const campaign = computed<PromoStripCampaign | null>(() => (data.value?.enabled ? data.value : null));
 
-  const isVisible = computed<boolean>(() => !!campaign.value && campaign.value.id !== dismissedId.value);
+  // "Dismissed" means there's a live campaign the visitor closed this tab session — distinct from
+  // there being no campaign at all — so the UI can offer a small "bring it back" reopen control.
+  const isDismissed = computed<boolean>(() => !!campaign.value && campaign.value.id === dismissedId.value);
+
+  const isVisible = computed<boolean>(() => !!campaign.value && !isDismissed.value);
 
   const dismiss = (): void => {
     const campaignId = campaign.value?.id;
@@ -90,5 +94,11 @@ export function usePromoStrip() {
     if (import.meta.client) sessionStorage.setItem(DISMISS_PREFIX + campaignId, '1');
   };
 
-  return { campaign, isVisible, dismiss };
+  const reopen = (): void => {
+    const campaignId = campaign.value?.id;
+    dismissedId.value = null;
+    if (import.meta.client && campaignId) sessionStorage.removeItem(DISMISS_PREFIX + campaignId);
+  };
+
+  return { campaign, isVisible, isDismissed, dismiss, reopen };
 }

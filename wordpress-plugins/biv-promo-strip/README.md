@@ -57,7 +57,9 @@ campaign is currently live (or `enabled: false` if none is). The WooNuxt fronten
 `usePromoStrip` composable (`woonuxt_base/app/composables/usePromoStrip.ts`) queries it directly —
 the same way the existing `FaqAccordion.vue` component queries `bivFaqItems` — and
 `PromoStrip.vue` renders it as a fixed bar pinned to the top or bottom of the viewport, shifting
-the sticky header/cookie banner out of the way so nothing overlaps.
+the sticky header/cookie banner out of the way so nothing overlaps. Closing the strip only hides
+it for that browser tab session; a small "Tarjous" tab then appears (bottom-left) so the shopper
+can bring it back without reloading.
 
 ## Local preview before installing on WordPress
 
