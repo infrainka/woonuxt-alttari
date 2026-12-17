@@ -1,0 +1,25 @@
+.biv-promo-strip {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 0.6em 1em;
+	padding: 11px 20px;
+	text-align: center;
+	font-weight: bold;
+	font-size: 15px;
+	color: #fff;
+	background: #171719;
+	border-top: 2px solid var(--biv-promo-accent, #a7001b);
+	border-bottom: 2px solid var(--biv-promo-accent, #a7001b);
+}
+
+.biv-promo-strip--burgundy {
+	background: #680c25;
+}
+
+.biv-promo-strip a {
+	color: #fff;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}

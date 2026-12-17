@@ -38,7 +38,15 @@ useHead({
 <template>
   <NuxtPwaManifest />
   <NuxtLoadingIndicator />
-  <div class="flex flex-col min-h-screen" style="padding-bottom: var(--cookie-banner-height, 0px)">
+  <div
+    class="flex flex-col min-h-screen"
+    style="
+      padding-top: var(--promo-strip-top-offset, 0px);
+      padding-bottom: calc(var(--cookie-banner-height, 0px) + var(--promo-strip-bottom-offset, 0px));
+    ">
+    <ClientOnly>
+      <PromoStrip />
+    </ClientOnly>
     <AppHeader />
 
     <Transition name="slide-from-right">

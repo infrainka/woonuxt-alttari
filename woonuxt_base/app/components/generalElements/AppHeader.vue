@@ -3,7 +3,9 @@ const { isShowingSearch } = useSearching();
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 bg-black shadow-md shadow-gray-200 border-b border-transparent outline-gray-950/10 outline">
+  <header
+    class="sticky z-40 bg-black shadow-md shadow-gray-200 border-b border-transparent outline-gray-950/10 outline"
+    style="top: var(--promo-strip-top-offset, 0px)">
 <div class="flex flex-col sm:flex-row justify-between items-center bg-[#111111] text-gray-300 text-sm py-3 px-4 sm:px-6 border-b border-gray-800 gap-3 sm:gap-0">
       
       <!-- Phone & email wrap on very small screens -->

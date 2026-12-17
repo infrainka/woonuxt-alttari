@@ -25,3 +25,10 @@ Project uses `npm` and `package-lock.json`.
 * **Start development server:** `npm run dev`
 * **Build for production:** `npm run build`
 * **Generate static site:** `npm run generate`
+
+## WordPress companion plugins
+
+Custom storefront content comes from small `biv-*` WordPress plugins exposed over WPGraphQL (see
+`FaqAccordion.vue` → `bivFaqItems`). The seasonal sale banner (`PromoStrip.vue` →
+`bivPromoStrip`) follows the same pattern; its WordPress plugin source and install/usage docs live
+in [`wordpress-plugins/biv-promo-strip`](./wordpress-plugins/biv-promo-strip).
