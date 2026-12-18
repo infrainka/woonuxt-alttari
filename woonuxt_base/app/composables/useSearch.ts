@@ -29,8 +29,8 @@ export function useSearching() {
     await updateProductList();
   }
 
-  function clearSearchQuery(): void {
-    setSearchQuery('');
+  function clearSearchQuery(): Promise<void> {
+    return setSearchQuery('');
   }
 
   const toggleSearch = (): void => {

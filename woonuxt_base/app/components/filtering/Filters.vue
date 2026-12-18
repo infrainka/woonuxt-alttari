@@ -13,12 +13,15 @@ const { hideCategories } = defineProps({ hideCategories: { type: Boolean, defaul
 const globalProductAttributes = (runtimeConfig?.public?.GLOBAL_PRODUCT_ATTRIBUTES as WooNuxtFilter[]) || [];
 const taxonomies = globalProductAttributes.map((attr) => attr?.slug?.toUpperCase().replace(/_/g, '')) as TaxonomyEnum[];
 
-const { data } = await useAsyncGql('getAllTerms', { taxonomies: [...taxonomies, TaxonomyEnum.Productcategory] });
+const { data } = await useAsyncGql('getAllTerms', { taxonomies: [...taxonomies, TaxonomyEnum.Productcategory, TaxonomyEnum.Producttag] });
 const terms = data.value?.terms?.nodes ?? [];
 
 // Filter out the product category terms and the global product attributes with their terms
 // 'kaulakorut' is hidden because it has no products in WooCommerce (subcategories still show)
 const productCategoryTerms = terms.filter((term) => term.taxonomyName === 'product_cat' && term.slug !== 'kaulakorut');
+
+// Product tag (keyword) terms, used by the keyword filter
+const productTagTerms = terms.filter((term) => term.taxonomyName === 'product_tag');
 
 // Filter out the color attribute and the rest of the global product attributes
 const attributesWithTerms = globalProductAttributes.map((attr) => ({ ...attr, terms: terms.filter((term) => term.taxonomyName === attr.slug) }));
@@ -35,6 +38,7 @@ const attributesWithTerms = globalProductAttributes.map((attr) => ({ ...attr, te
         <GlobalFilter v-else :attribute />
       </div>
       <OnSaleFilter />
+      <KeywordFilter :terms="productTagTerms" />
       <LazyStarRatingFilter v-if="storeSettings.showReviews && storeSettings.showRatingFilter" />
       <LazyResetFiltersButton v-if="isFiltersActive" />
     </div>

@@ -99,6 +99,7 @@
     "outOfStock": "Loppu varastosta",
     "price": "Hinta",
     "category": "Kategoriat",
+    "tag": "Avainsanat",
     "addToCart": "Lisää ostoskoriin",
     "selectSizeWarning": "Valitse koko",
     "selectLengthWarning": "Valitse pituus",

@@ -101,6 +101,7 @@
     "sku": "SKU",
     "price": "Price",
     "category": "Category | Categories",
+    "tag": "Tag | Tags",
     "youMayLike": "You May Also Like",
     "wishlist": "Wishlist",
     "wishlistRemove": "Remove from Wishlist",

@@ -112,7 +112,11 @@ export function useFiltering() {
       const onSale = getFilter('sale');
       const saleItemsOnlyCondition = onSale.length ? product.onSale : true;
 
-      return ratingCondition && priceCondition && attributeCondition && categoryCondition && saleItemsOnlyCondition;
+      // Keyword (product tag) filter
+      const tag = getFilter('tag') || [];
+      const tagCondition = tag.length ? product.terms?.nodes?.find((node: any) => node.taxonomyName === 'product_tag' && tag.includes(node.slug)) : true;
+
+      return ratingCondition && priceCondition && attributeCondition && categoryCondition && saleItemsOnlyCondition && tagCondition;
     });
   }
 

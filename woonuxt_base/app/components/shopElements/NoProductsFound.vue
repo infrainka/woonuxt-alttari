@@ -3,9 +3,9 @@ const { allProducts } = useProducts();
 const { clearSearchQuery } = useSearching();
 const { resetFilter } = useFiltering();
 
-const clearAll = () => {
-  resetFilter();
-  clearSearchQuery();
+const clearAll = async () => {
+  await resetFilter();
+  await clearSearchQuery();
 };
 </script>
 
