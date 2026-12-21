@@ -110,11 +110,13 @@ export function useAnalyticsEvents() {
   };
 
   /**
-   * Fire once per completed order, on the order-received page. `transactionId` is passed to Meta
-   * as the Pixel `eventID` so a retried/refreshed page load doesn't get counted as a second sale.
+   * Fire once per payment-confirmed order, on the order-received page. `transactionId` is passed to
+   * Meta as the Pixel `eventID` so a retried/refreshed page load doesn't get counted as a second sale.
+   * Returns true only when the event was actually pushed, so callers can retry later (e.g. after
+   * consent is granted) without having consumed their once-per-order guard.
    */
-  const trackPurchase = (transactionId: string, items: AnalyticsItem[], value?: number): void => {
-    if (!hasAnalyticsConsent.value) return;
+  const trackPurchase = (transactionId: string, items: AnalyticsItem[], value?: number): boolean => {
+    if (!import.meta.client || !hasAnalyticsConsent.value) return false;
     const orderValue = value ?? sumValue(items);
     const numItems = items.reduce((total, item) => total + item.quantity, 0);
 
@@ -134,6 +136,7 @@ export function useAnalyticsEvents() {
       },
       transactionId,
     );
+    return true;
   };
 
   return { trackViewContent, trackAddToCart, trackInitiateCheckout, trackPurchase };

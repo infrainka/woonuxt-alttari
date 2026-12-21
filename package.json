@@ -15,6 +15,7 @@
     "postinstall": "nuxt prepare",
     "serve": "npm run generate && npx serve .output/public -l 8080",
     "typecheck": "nuxi typecheck",
+    "test": "node --test \"tests/**/*.test.ts\"",
     "pretypecheck": "npm run graphql:codegen",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

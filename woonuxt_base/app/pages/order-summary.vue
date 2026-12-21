@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { OrderStatusEnum } from '#gql/default';
 import type { Order } from '#types/gql';
+import { getTrackablePurchase, hasPurchaseBeenTracked, markPurchaseTracked } from '../utils/purchaseTracking';
 
 const { query, params, name } = useRoute();
 const { formatDate, getErrorMessage } = useHelpers();
@@ -68,6 +69,18 @@ onBeforeMount(() => {
   if (shouldCloseChildWindow) window.close();
 });
 
+const MAX_PENDING_REFETCHES = 5;
+let statusRefetchTimer: ReturnType<typeof setTimeout> | undefined;
+
+// PayPal confirms payment via webhook, which can take longer than one delay; keep re-checking
+// (bounded) while the order is still pending so a confirmed payment is still picked up.
+const scheduleStatusRefetch = (attempt = 1) => {
+  statusRefetchTimer = setTimeout(async () => {
+    await getOrder();
+    if (attempt < MAX_PENDING_REFETCHES && order.value?.status === OrderStatusEnum.Pending) scheduleStatusRefetch(attempt + 1);
+  }, delayLength);
+};
+
 onMounted(async () => {
   await getOrder();
 
@@ -80,12 +93,12 @@ onMounted(async () => {
    * The length of the delay might need to be adjusted depending on your server.
    */
 
-  if (isCheckoutPage.value && fetchDelay.value && orderIsNotCompleted.value) {
-    setTimeout(() => {
-      getOrder();
-    }, delayLength);
+  if (isCheckoutPage.value && ((fetchDelay.value && orderIsNotCompleted.value) || order.value?.status === OrderStatusEnum.Pending)) {
+    scheduleStatusRefetch();
   }
 });
+
+onBeforeUnmount(() => clearTimeout(statusRefetchTimer));
 
 watch(
   () => cart.value,
@@ -115,53 +128,31 @@ async function getOrder() {
 }
 
 const { trackPurchase } = useAnalyticsEvents();
+const { hasAnalyticsConsent } = useCookieConsent();
 let purchaseTracked = false;
-const PURCHASE_TRACKED_STORAGE_PREFIX = 'woonuxt:purchase-tracked:';
 
-// sessionStorage guard so a refresh of the order-received page (or the delayed status re-fetch
-// above) never fires a second Purchase event for the same order within this browser session.
-const alreadyTrackedInSession = (orderId: string): boolean => {
-  if (!import.meta.client) return false;
-  try {
-    const storageKey = PURCHASE_TRACKED_STORAGE_PREFIX + orderId;
-    if (window.sessionStorage.getItem(storageKey) === '1') return true;
-    window.sessionStorage.setItem(storageKey, '1');
-    return false;
-  } catch {
-    return false;
+// Report the purchase only once WooCommerce has confirmed payment (Processing/Completed) and the
+// order has a real total. Pending/On-hold/Failed/Cancelled orders and the partial order saved at
+// checkout (no rawTotal) are skipped, and the once-per-order guard is only consumed after the event
+// is actually sent, so a skipped or consent-blocked attempt never prevents a later valid one.
+const tryTrackPurchase = () => {
+  if (!import.meta.client || purchaseTracked || !isCheckoutPage.value) return;
+
+  const purchase = getTrackablePurchase(order.value);
+  if (!purchase) return;
+
+  if (hasPurchaseBeenTracked(window.localStorage, purchase.transactionId)) {
+    purchaseTracked = true;
+    return;
   }
+
+  if (!trackPurchase(purchase.transactionId, purchase.items, purchase.value)) return;
+
+  purchaseTracked = true;
+  markPurchaseTracked(window.localStorage, purchase.transactionId);
 };
 
-// Fire Purchase once, as soon as the order-received (checkout confirmation) page has an order
-// that isn't failed/cancelled. Reaching this page at all means the order was placed in WooCommerce.
-watch(
-  order,
-  (currentOrder) => {
-    if (purchaseTracked || !isCheckoutPage.value || !currentOrder) return;
-    if (currentOrder.status === OrderStatusEnum.Failed || currentOrder.status === OrderStatusEnum.Cancelled) return;
-
-    const orderId = String(currentOrder.databaseId ?? currentOrder.orderNumber ?? '');
-    if (!orderId) return;
-
-    purchaseTracked = true;
-    if (alreadyTrackedInSession(orderId)) return;
-
-    const items = (currentOrder.lineItems?.nodes ?? []).map((lineItem) => {
-      const quantity = lineItem.quantity ?? 1;
-      const lineTotal = Number.parseFloat(lineItem.rawTotal || '0');
-      return {
-        id: String(lineItem.variationId ?? lineItem.productId ?? ''),
-        name: lineItem.product?.node?.name,
-        price: Number.isFinite(lineTotal) && quantity > 0 ? lineTotal / quantity : 0,
-        quantity,
-      };
-    });
-
-    const orderTotal = Number.parseFloat(currentOrder.rawTotal || '0');
-    trackPurchase(orderId, items, Number.isFinite(orderTotal) ? orderTotal : undefined);
-  },
-  { immediate: true },
-);
+watch([order, hasAnalyticsConsent], tryTrackPurchase, { immediate: true });
 
 const refreshOrder = async () => {
   isLoaded.value = false;
