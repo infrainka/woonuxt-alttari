@@ -2,19 +2,32 @@
 import type { Product } from '#types/gql';
 
 const { setProducts, updateProductList, fetchAllProducts } = useProducts();
-const { storeSettings } = useAppConfig();
+const { storeSettings, shortDescription } = useAppConfig();
+const { stripHtml } = useHelpers();
 const route = useRoute();
 const routeSlug = route.params.slug ?? route.params.categorySlug;
 const slug = Array.isArray(routeSlug) ? routeSlug[0] : routeSlug;
 // 'kaikki' means "all", so it's not a real WooCommerce category to filter by
 const categorySlug = slug === 'kaikki' ? undefined : slug;
 
-const { data, error, status } = await useAsyncData(`products-category-${categorySlug ?? 'all'}`, () =>
-  fetchAllProducts({ slug: categorySlug ? [categorySlug] : undefined }),
-);
+// WooCommerce traverses hierarchical categories automatically, so e.g. 'kaulakorut' (no products
+// of its own) returns every product from its 'pienet-kaulakorut' and 'suuret-kaulakorut' children.
+const [{ data, error, status }, { data: categoryData }] = await Promise.all([
+  useAsyncData(`products-category-${categorySlug ?? 'all'}`, () => fetchAllProducts({ slug: categorySlug ? [categorySlug] : undefined })),
+  // Category name/description come from WooCommerce (Products > Categories in WP admin), so the
+  // shop owner can edit this page's title, meta description and intro text without touching code.
+  useAsyncGql('getProductCategoryDetails', { slug: categorySlug ?? '' }),
+]);
 const productsInCategory = computed<Product[]>(() => data.value ?? []);
 const isLoading = computed<boolean>(() => status.value === 'idle' || status.value === 'pending');
 const hasError = computed<boolean>(() => Boolean(error.value));
+
+const category = computed(() => categoryData.value?.productCategory ?? null);
+const metaDescription = computed(() => {
+  const text = stripHtml(category.value?.description).trim();
+  if (!text) return shortDescription;
+  return text.length > 160 ? `${text.slice(0, 157)}...` : text;
+});
 
 watchEffect(() => {
   setProducts(productsInCategory.value);
@@ -33,8 +46,8 @@ watch(
 );
 
 useHead({
-  title: 'Products',
-  meta: [{ name: 'description', content: 'Products' }],
+  title: category.value?.name || 'Products',
+  meta: [{ name: 'description', content: metaDescription.value }],
 });
 </script>
 
@@ -46,6 +59,11 @@ useHead({
     <Filters v-if="storeSettings.showFilters" :hide-categories="true" />
 
     <div class="w-full">
+      <div v-if="category" class="mt-8">
+        <h1 class="text-2xl font-bold md:text-3xl">{{ category.name }}</h1>
+        <div v-if="category.description" class="prose prose-invert max-w-2xl mt-4 text-gray-400" v-html="category.description"></div>
+        <NuxtLink to="/products" class="inline-block mt-4 font-semibold text-primary underline hover:text-primary-dark">{{ $t('shop.viewAllJewelry') }}</NuxtLink>
+      </div>
       <div class="flex items-center justify-between w-full gap-4 mt-8 md:gap-8">
         <ProductResultCount />
         <OrderByDropdown v-if="storeSettings.showOrderByDropdown" class="hidden md:inline-flex" />
