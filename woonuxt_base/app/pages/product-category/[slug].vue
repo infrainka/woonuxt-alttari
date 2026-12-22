@@ -3,7 +3,7 @@ import type { Product } from '#types/gql';
 
 const { setProducts, updateProductList, fetchAllProducts } = useProducts();
 const { storeSettings, shortDescription } = useAppConfig();
-const { stripHtml } = useHelpers();
+const { stripHtml, frontEndUrl } = useHelpers();
 const route = useRoute();
 const routeSlug = route.params.slug ?? route.params.categorySlug;
 const slug = Array.isArray(routeSlug) ? routeSlug[0] : routeSlug;
@@ -28,6 +28,9 @@ const metaDescription = computed(() => {
   if (!text) return shortDescription;
   return text.length > 160 ? `${text.slice(0, 157)}...` : text;
 });
+// Canonical ignores filter/sort query params so every query combination on a category page
+// (and its /page/:pageNumber variants) points back at the same indexable URL.
+const canonical = computed(() => toCanonicalUrl(frontEndUrl ? `${frontEndUrl}${route.path}` : route.path));
 
 watchEffect(() => {
   setProducts(productsInCategory.value);
@@ -48,6 +51,7 @@ watch(
 useHead({
   title: category.value?.name || 'Products',
   meta: [{ name: 'description', content: metaDescription.value }],
+  link: [{ rel: 'canonical', href: canonical.value }],
 });
 </script>
 
